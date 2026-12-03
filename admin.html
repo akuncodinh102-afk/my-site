@@ -117,9 +117,8 @@
       $("copyBtn").style.display = "block";
 
       const displayText2 = "testing542.netlify.app/@" + id;
-      currentPreview2 = "[" + displayText2 + "](<https://testing542.netlify.app/>)";
-      $("preview2").innerHTML = '<a href="https://testing542.netlify.app/" target="_blank" rel="noopener" style="color:#4da3ff;">'
-        + displayText2 + '</a>';
+      currentPreview2 = "[" + displayText2 + "](https://testing542.netlify.app/)";
+      $("preview2").textContent = currentPreview2;
       $("copyBtn2").style.display = "block";
     };
   </script>
