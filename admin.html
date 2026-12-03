@@ -72,9 +72,9 @@
       return WORDS[Math.floor(Math.random() * WORDS.length)];
     }
 
-    function makePreviewLink() {
+    function makeId() {
       const num = Math.floor(Math.random() * 999) + 1;
-      return "https://testing542.netlify.app/?@" + randomWord() + randomWord() + "SAB" + num;
+      return randomWord() + randomWord() + "SAB" + num;
     }
 
     let currentPreview = "";
@@ -110,12 +110,15 @@
     };
 
     $("genBtn").onclick = () => {
-      currentPreview = makePreviewLink();
+      const id = makeId();
+
+      currentPreview = "https://testing542.netlify.app/?@" + id;
       $("preview").textContent = currentPreview;
       $("copyBtn").style.display = "block";
 
-      currentPreview2 = makePreviewLink();
-      $("preview2").textContent = currentPreview2;
+      currentPreview2 = "testing542.netlify.app/@" + id;
+      $("preview2").innerHTML = '<a href="https://testing542.netlify.app/" target="_blank" rel="noopener" style="color:#4da3ff;">'
+        + currentPreview2 + '</a>';
       $("copyBtn2").style.display = "block";
     };
   </script>
