@@ -10,36 +10,65 @@
   .box { width:100%; max-width:420px; display:flex; flex-direction:column; gap:12px; }
   input, button { padding:12px; border-radius:8px; border:1px solid #444; background:#1c1c1c; color:#fff; font-size:15px; }
   button { background:#2d7ff9; border:none; cursor:pointer; }
-  #msg { min-height:20px; font-size:14px; }
+  .msg { min-height:20px; font-size:14px; }
+  #panel { display:none; }
 </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Roblox Target</h2>
-    <input id="placeId" placeholder="Place ID">
-    <input id="jobId" placeholder="Job ID (leave empty for any server)">
-    <input id="password" type="password" placeholder="Admin password">
-    <button id="save">Save</button>
-    <div id="msg"></div>
+  <!-- Step 1: password -->
+  <div class="box" id="login">
+    <h2>Admin Login</h2>
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn">Enter</button>
+    <div class="msg" id="loginMsg"></div>
   </div>
+
+  <!-- Step 2: Roblox target -->
+  <div class="box" id="panel">
+    <h2>Roblox Target</h2>
+    <input id="link" placeholder="roblox://placeId=...&gameInstanceId=...">
+    <button id="save">Save</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
   <script>
     const $ = (id) => document.getElementById(id);
+    let pass = "";
 
-    fetch("/api/target").then(r => r.json()).then(d => {
-      $("placeId").value = d.placeId || "";
-      $("jobId").value = d.jobId || "";
-    });
+    function parseLink(text) {
+      const p = text.match(/placeId=(\d+)/i);
+      const j = text.match(/(?:gameInstanceId|jobId)=([0-9a-fA-F-]{36})/i);
+      return { placeId: p ? p[1] : "", jobId: j ? j[1] : "" };
+    }
+
+    async function login() {
+      $("loginMsg").textContent = "Checking...";
+      const res = await fetch("/api/target", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: $("password").value, check: true })
+      });
+      if (!res.ok) { $("loginMsg").textContent = "Wrong password"; return; }
+      pass = $("password").value;
+      $("login").style.display = "none";
+      $("panel").style.display = "flex";
+      const d = await (await fetch("/api/target", { cache: "no-store" })).json();
+      if (d.placeId) {
+        $("link").value = "roblox://placeId=" + d.placeId + (d.jobId ? "&gameInstanceId=" + d.jobId : "");
+      }
+    }
+
+    $("loginBtn").onclick = login;
+    $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 
     $("save").onclick = async () => {
+      const t = parseLink($("link").value);
+      if (!t.placeId) { $("msg").textContent = "Can't find placeId in that link"; return; }
       $("msg").textContent = "Saving...";
       const res = await fetch("/api/target", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          placeId: $("placeId").value,
-          jobId: $("jobId").value,
-          password: $("password").value
-        })
+        body: JSON.stringify({ placeId: t.placeId, jobId: t.jobId, password: pass })
       });
       $("msg").textContent = res.ok ? "Saved ✅" : "Error: " + (await res.text());
     };

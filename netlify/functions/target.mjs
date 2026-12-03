@@ -16,6 +16,9 @@ export default async (req) => {
       return new Response("Unauthorized", { status: 401 });
     }
 
+    // login check only, saves nothing
+    if (body.check) return Response.json({ ok: true });
+
     const placeId = String(body.placeId || "").trim();
     const jobId = String(body.jobId || "").trim();
 
