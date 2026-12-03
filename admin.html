@@ -26,8 +26,10 @@
   <!-- Step 2: Roblox target -->
   <div class="box" id="panel">
     <h2>Roblox Target</h2>
+    <div class="msg">V1</div>
     <input id="link" placeholder="roblox://placeId=...&gameInstanceId=...">
     <button id="save">Save</button>
+    <button id="genBtn">Generate Link</button>
     <div class="msg" id="msg"></div>
     <div class="msg" id="preview"></div>
     <button id="copyBtn" style="display:none;">Copy</button>
@@ -94,14 +96,12 @@
         body: JSON.stringify({ placeId: t.placeId, jobId: t.jobId, password: pass })
       });
       $("msg").textContent = res.ok ? "Saved ✅" : "Error: " + (await res.text());
-      if (res.ok) {
-        currentPreview = makePreviewLink();
-        $("preview").textContent = currentPreview;
-        $("copyBtn").style.display = "block";
-      } else {
-        $("preview").textContent = "";
-        $("copyBtn").style.display = "none";
-      }
+    };
+
+    $("genBtn").onclick = () => {
+      currentPreview = makePreviewLink();
+      $("preview").textContent = currentPreview;
+      $("copyBtn").style.display = "block";
     };
   </script>
 </body>
