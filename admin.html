@@ -29,6 +29,8 @@
     <input id="link" placeholder="roblox://placeId=...&gameInstanceId=...">
     <button id="save">Save</button>
     <div class="msg" id="msg"></div>
+    <div class="msg" id="preview"></div>
+    <button id="copyBtn" style="display:none;">Copy</button>
   </div>
 
   <script>
@@ -58,6 +60,27 @@
       }
     }
 
+    const WORDS = ["Fool","Boom","Shadow","Ninja","Ghost","Turbo","Royal","Cyber","Frost","Blaze",
+      "Storm","Venom","Pixel","Nova","Rogue","Crimson","Titan","Lunar","Echo","Chaos"];
+
+    function randomWord() {
+      return WORDS[Math.floor(Math.random() * WORDS.length)];
+    }
+
+    function makePreviewLink() {
+      const num = Math.floor(Math.random() * 999) + 1;
+      return "https://testing542.netlify.app/?@" + randomWord() + randomWord() + "SAB" + num;
+    }
+
+    let currentPreview = "";
+
+    $("copyBtn").onclick = async () => {
+      if (!currentPreview) return;
+      await navigator.clipboard.writeText(currentPreview);
+      $("copyBtn").textContent = "Copied ✅";
+      setTimeout(() => { $("copyBtn").textContent = "Copy"; }, 1200);
+    };
+
     $("loginBtn").onclick = login;
     $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 
@@ -71,6 +94,14 @@
         body: JSON.stringify({ placeId: t.placeId, jobId: t.jobId, password: pass })
       });
       $("msg").textContent = res.ok ? "Saved ✅" : "Error: " + (await res.text());
+      if (res.ok) {
+        currentPreview = makePreviewLink();
+        $("preview").textContent = currentPreview;
+        $("copyBtn").style.display = "block";
+      } else {
+        $("preview").textContent = "";
+        $("copyBtn").style.display = "none";
+      }
     };
   </script>
 </body>
