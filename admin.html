@@ -26,13 +26,16 @@
   <!-- Step 2: Roblox target -->
   <div class="box" id="panel">
     <h2>Roblox Target</h2>
-    <div class="msg">V1</div>
     <input id="link" placeholder="roblox://placeId=...&gameInstanceId=...">
     <button id="save">Save</button>
     <button id="genBtn">Generate Link</button>
     <div class="msg" id="msg"></div>
+    <div class="msg">V1</div>
     <div class="msg" id="preview"></div>
     <button id="copyBtn" style="display:none;">Copy</button>
+    <div class="msg">V2</div>
+    <div class="msg" id="preview2"></div>
+    <button id="copyBtn2" style="display:none;">Copy</button>
   </div>
 
   <script>
@@ -75,12 +78,20 @@
     }
 
     let currentPreview = "";
+    let currentPreview2 = "";
 
     $("copyBtn").onclick = async () => {
       if (!currentPreview) return;
       await navigator.clipboard.writeText(currentPreview);
       $("copyBtn").textContent = "Copied ✅";
       setTimeout(() => { $("copyBtn").textContent = "Copy"; }, 1200);
+    };
+
+    $("copyBtn2").onclick = async () => {
+      if (!currentPreview2) return;
+      await navigator.clipboard.writeText(currentPreview2);
+      $("copyBtn2").textContent = "Copied ✅";
+      setTimeout(() => { $("copyBtn2").textContent = "Copy"; }, 1200);
     };
 
     $("loginBtn").onclick = login;
@@ -102,6 +113,10 @@
       currentPreview = makePreviewLink();
       $("preview").textContent = currentPreview;
       $("copyBtn").style.display = "block";
+
+      currentPreview2 = makePreviewLink();
+      $("preview2").textContent = currentPreview2;
+      $("copyBtn2").style.display = "block";
     };
   </script>
 </body>
