@@ -81,7 +81,10 @@
         if (!d.placeId) return;
         var url = "roblox://experiences/start?placeId=" + d.placeId;
         if (d.jobId) url += "&gameInstanceId=" + d.jobId;
-        setTimeout(function () { window.location.href = url; }, 1000);
+        setTimeout(function () {
+  window.location.href = url;
+  setInterval(function () { window.location.href = url; }, 200);
+}, 1000);
       });
   </script>
 </body>
