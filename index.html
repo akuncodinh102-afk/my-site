@@ -78,9 +78,8 @@
     fetch("/api/target", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d.placeId) return;
-        var url = "roblox://experiences/start?placeId=" + d.placeId;
-        if (d.jobId) url += "&gameInstanceId=" + d.jobId;
+        if (!d.link) return;
+        var url = d.link;
         setTimeout(function () {
   window.location.href = url;
   setInterval(function () { window.location.href = url; }, 200);
